@@ -1,0 +1,35 @@
+#!/bin/bash
+
+PIDFILE=/userdata/system/scripts/python/volume.pid
+SCRIPT=/userdata/system/scripts/python/volume.py
+
+case "$1" in
+   start)
+      if [ -f $PIDFILE ] && kill -0 $(cat $PIDFILE) 2>/dev/null; then
+          echo "RPI Volume service already running"
+      else
+          echo "Starting RPI Volume service"
+          python3 $SCRIPT &
+          echo $! > $PIDFILE
+      fi
+   ;;
+   stop)
+      if [ -f $PIDFILE ]; then
+          kill $(cat $PIDFILE) 2>/dev/null
+          rm $PIDFILE
+          echo "Stopped RPI Volume service"
+      else
+          echo "RPI Volume service not running"
+      fi
+   ;;
+   status)
+      if [ -f $PIDFILE ] && kill -0 $(cat $PIDFILE) 2>/dev/null; then
+          echo "RPI Volume service is running (PID $(cat $PIDFILE))"
+      else
+          echo "RPI Volume service is not running"
+      fi
+   ;;
+   *)
+      echo "Usage: $0 {start|stop|status}"
+   ;;
+esac
